@@ -25,7 +25,9 @@ rpm_arch() {
 version_from_tarball_name() {
     local name
     name=$(basename "$1")
-    if [[ "$name" =~ ^claude-desktop-([0-9]+\.[0-9]+\.[0-9]+)-linux(-aarch64)?\.tar\.gz$ ]]; then
+    # REL is optional: upstream added it in v18.35363.2-4
+    # (claude-desktop-VERSION-REL-linux[-aarch64].tar.gz).
+    if [[ "$name" =~ ^claude-desktop-([0-9]+\.[0-9]+\.[0-9]+)(-[0-9]+)?-linux(-aarch64)?\.tar\.gz$ ]]; then
         printf '%s\n' "${BASH_REMATCH[1]}"
         return 0
     fi

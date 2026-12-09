@@ -56,12 +56,11 @@ jobs:
           VERSION="${BASH_REMATCH[1]}"
           UPSTREAM_REL="${BASH_REMATCH[3]:-1}"
           PKGREL="opensuse${UPSTREAM_REL}"
-          TARBALL="claude-desktop-${VERSION}-linux.tar.gz"
           {
             echo "tag=${TAG}"
             echo "version=${VERSION}"
+            echo "rel=${UPSTREAM_REL}"
             echo "pkgrel=${PKGREL}"
-            echo "tarball=${TARBALL}"
           } >> "$GITHUB_OUTPUT"
           echo "Resolved upstream tag ${TAG} (version=${VERSION}, release=${PKGREL})"
 
@@ -79,19 +78,33 @@ jobs:
           fi
 
       - name: Download and verify upstream tarball
+        id: asset
         if: steps.skip.outputs.exists == 'false'
         run: |
           set -euo pipefail
           TAG='${{ steps.upstream.outputs.tag }}'
-          TARBALL='${{ steps.upstream.outputs.tarball }}'
+          VERSION='${{ steps.upstream.outputs.version }}'
+          REL='${{ steps.upstream.outputs.rel }}'
+          # v18.35363.2-4 started embedding the upstream release in the asset name.
+          PREFERRED="claude-desktop-${VERSION}-${REL}-linux.tar.gz"
+          LEGACY="claude-desktop-${VERSION}-linux.tar.gz"
           mkdir -p download
-          ASSET_JSON=$(gh api "repos/${UPSTREAM_REPO}/releases/tags/${TAG}" \
-            | jq -c --arg name "$TARBALL" \
-              '.assets[] | select(.name == $name) | {url: .browser_download_url, digest: .digest}')
+          ASSETS=$(gh api "repos/${UPSTREAM_REPO}/releases/tags/${TAG}")
+          pick_asset() {
+            jq -c --arg name "$1" \
+              '.assets[] | select(.name == $name) | {url: .browser_download_url, digest: .digest, name: .name}' \
+              <<<"$ASSETS"
+          }
+          ASSET_JSON=$(pick_asset "$PREFERRED")
+          if [[ -z "$ASSET_JSON" ]]; then
+            ASSET_JSON=$(pick_asset "$LEGACY")
+          fi
           if [[ -z "$ASSET_JSON" || "$ASSET_JSON" == "null" ]]; then
-            echo "Upstream release ${TAG} is missing asset ${TARBALL}" >&2
+            echo "Upstream release ${TAG} is missing ${PREFERRED} and ${LEGACY}" >&2
             exit 1
           fi
+          TARBALL=$(jq -r .name <<<"$ASSET_JSON")
+          echo "tarball=${TARBALL}" >> "$GITHUB_OUTPUT"
           URL=$(jq -r .url <<<"$ASSET_JSON")
           DIGEST=$(jq -r '.digest // empty' <<<"$ASSET_JSON")
           if [[ -z "$DIGEST" || "$DIGEST" == "null" ]]; then
@@ -118,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
           ./scripts/build-rpm-opensuse.sh \
-            "download/${{ steps.upstream.outputs.tarball }}" \
+            "download/${{ steps.asset.outputs.tarball }}" \
             ./dist \
             '${{ steps.upstream.outputs.pkgrel }}'
 

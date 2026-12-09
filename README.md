@@ -45,7 +45,7 @@ El workflow [`.github/workflows/upstream-release.yml`](.github/workflows/upstrea
 - se ejecuta cada 6 horas y también se puede lanzar a mano (`workflow_dispatch`);
 - toma el tag más reciente del origen (o un tag concreto si lo indicas);
 - omite el trabajo si este repo ya tiene una release con el mismo tag;
-- descarga el tarball `claude-desktop-VERSION-linux.tar.gz`, exige y verifica el
+- descarga el tarball `claude-desktop-VERSION[-REL]-linux.tar.gz`, exige y verifica el
   digest SHA-256 del asset upstream (falla si falta), construye el RPM con
   `scripts/build-rpm-opensuse.sh` y lo valida;
 - publica el RPM y `rpm-info.txt` en una release con el mismo tag upstream
@@ -101,8 +101,8 @@ El resultado incluye `dist/rpm-info.txt` con la suma SHA-256 generada.
 
 ## Construcción nativa desde tarball
 
-El tarball debe tener la forma `claude-desktop-VERSION-linux.tar.gz` o
-`claude-desktop-VERSION-linux-aarch64.tar.gz` y conservar la estructura
+El tarball debe tener la forma `claude-desktop-VERSION[-REL]-linux.tar.gz` o
+`claude-desktop-VERSION[-REL]-linux-aarch64.tar.gz` y conservar la estructura
 upstream (`claude-desktop/`, `launcher/claude-desktop`, `copyright` e
 `icons/hicolor`):
 

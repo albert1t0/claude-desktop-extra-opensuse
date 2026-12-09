@@ -27,6 +27,12 @@ pass "extract aarch64 tarball version"
 pass "detect x86_64 tarball architecture"
 [[ "$(arch_from_tarball_name claude-desktop-1.40609.0-linux-aarch64.tar.gz)" == "aarch64" ]]
 pass "detect aarch64 tarball architecture"
+[[ "$(version_from_tarball_name claude-desktop-18.35363.2-6-linux.tar.gz)" == "18.35363.2" ]]
+pass "extract version from release-qualified tarball"
+[[ "$(arch_from_tarball_name claude-desktop-18.35363.2-6-linux.tar.gz)" == "x86_64" ]]
+pass "detect x86_64 from release-qualified tarball"
+[[ "$(arch_from_tarball_name claude-desktop-18.35363.2-6-linux-aarch64.tar.gz)" == "aarch64" ]]
+pass "detect aarch64 from release-qualified tarball"
 
 expect_failure "reject malformed tarball name" \
     version_from_tarball_name claude-desktop-invalid.tar.gz

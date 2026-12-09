@@ -11,7 +11,7 @@ usage() {
 Usage: build-rpm-opensuse.sh [--arch x86_64|aarch64] <tarball> <output-dir> [release]
 
 Build an openSUSE RPM from an upstream Claude Desktop tarball.
-The tarball name must be claude-desktop-VERSION-linux[-aarch64].tar.gz.
+The tarball name must be claude-desktop-VERSION[-REL]-linux[-aarch64].tar.gz.
 USAGE
 }
 
